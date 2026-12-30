@@ -28,6 +28,29 @@ function json(response, status, payload) {
   response.end(body)
 }
 
+/** The active profile's harness home, when the launcher supplies one. */
+function profileHomeOf(ctx) {
+  try {
+    const profileContext = ctx.get?.('profileContext')
+    return typeof profileContext?.home === 'string' && profileContext.home.trim()
+      ? profileContext.home.trim()
+      : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Resolve the harness home for this plugin instance.
+ * An explicit config.home wins, then the running profile's home, then the
+ * DSH_HOME environment left by a terminal launch, and finally the legacy
+ * platform fallback in detectHarnessHome.
+ */
+export function resolveHarnessHome(ctx, config = {}) {
+  const configured = typeof config.home === 'string' && config.home.trim() ? config.home.trim() : undefined
+  return detectHarnessHome(configured ?? profileHomeOf(ctx) ?? process.env.DSH_HOME)
+}
+
 function readBody(request) {
   return new Promise((resolve, reject) => {
     let size = 0
@@ -139,9 +162,7 @@ async function stateView(home, dataDir, backupDir) {
 }
 
 export function apply(ctx, config = {}) {
-  const home = detectHarnessHome(
-    typeof config.home === 'string' && config.home.trim() ? config.home : process.env.DSH_HOME,
-  )
+  const home = resolveHarnessHome(ctx, config)
   const dataDir = resolve(
     typeof config.dataDir === 'string' && config.dataDir.trim()
       ? expandHomePath(config.dataDir.trim())

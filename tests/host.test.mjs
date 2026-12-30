@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { rm } from 'node:fs/promises'
 import test from 'node:test'
-import { apply } from '../dsh/index.js'
+import { apply, resolveHarnessHome } from '../dsh/index.js'
 import { createFixture } from './fixture.mjs'
 
 async function startPlugin(fixture) {
@@ -77,5 +77,26 @@ test('host plugin exposes state and read-only planning routes, not apply', async
   } finally {
     await plugin.close()
     await rm(fixture.base, { recursive: true, force: true })
+  }
+})
+
+test('the active profile home wins over inherited DSH_HOME', () => {
+  const previous = process.env.DSH_HOME
+  process.env.DSH_HOME = '/tmp/inherited-dsh-home'
+  try {
+    assert.equal(
+      resolveHarnessHome({ get: (key) => (key === 'profileContext' ? { home: '/tmp/profile-home' } : undefined) }),
+      '/tmp/profile-home'
+    )
+    assert.equal(
+      resolveHarnessHome(
+        { get: (key) => (key === 'profileContext' ? { home: '/tmp/profile-home' } : undefined) },
+        { home: '/tmp/explicit-home' }
+      ),
+      '/tmp/explicit-home'
+    )
+  } finally {
+    if (previous === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = previous
   }
 })

@@ -11,6 +11,8 @@ DSH 工作区路径迁移插件。把工作区从一个目录迁到另一个目�
 
 兼容 DSH Desktop `0.2.3-alpha.4`（workspace registry v2）和官方 DeepSeek Harness `0.4.0-rc.2`（workspace registry v3；v3 的工作区路径从 `defaultEnvironmentId` 指向的 environment 读取）。
 
+插件页的 home 优先取运行中 profile 的 `profileContext.home`；`DSH_HOME` 和平台路径只作为离线 CLI 或旧宿主的兜底。
+
 插件在 DSH 内**只读预检并生成计划**。真正修改 DSH 数据必须由随包 CLI 在 DSH 完全退出后执行，因为工作区注册表和不可变的 session header 都没有运行中的路径修改 API，热改会和内存状态、写队列冲突。
 
 ## 安装
