@@ -1,0 +1,59 @@
+{
+  "name": "@qingchen/dsh-workspace-migrator",
+  "version": "0.2.0",
+  "description": "DSH 工作区无损路径迁移插件：只读预检、离线 apply/rollback，保留会话历史、投影缓存、工作区成员关系与父子会话。",
+  "type": "module",
+  "license": "MIT",
+  "author": "qingchen",
+  "main": "./dsh/index.js",
+  "bin": {
+    "dsh-workspace-migrator": "./dsh/cli.js"
+  },
+  "exports": {
+    ".": "./dsh/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "dsh",
+    "core",
+    "lib",
+    "locale",
+    "scripts/build.mjs",
+    "cordis.patch.yml",
+    "icon.svg",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=24",
+    "dsh": "^0.2.3-alpha.4 || ^0.4.0-rc.2"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --check dsh/index.js && node --check dsh/cli.js && node --check core/plan.js && node --check core/apply.js && node scripts/build.mjs && node --check lib/client.js",
+    "pretest": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zduo777/dsh-workspace-migrator.git"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "jsdom": "^26.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

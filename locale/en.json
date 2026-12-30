@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Workspace migration",
+    "description": "Prepare a lossless DSH workspace path migration. The page reads workspace and session structure, writes a plan, and gives an offline command that runs only after DSH is fully quit; apply and rollback are explicit."
+  }
+}

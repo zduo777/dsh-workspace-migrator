@@ -1,0 +1,8 @@
+# 独立的工作区迁移插件。插件只提供只读预检和离线计划的生成路径；
+# 实际 apply/rollback 在 DSH 完全退出后由随包 CLI 完成。
+- insert:
+    - id: qingchen-workspace-migrator
+      name: '@qingchen/dsh-workspace-migrator'
+      config:
+        dataDir: !!js dshPath('state', 'workspace-migrator')
+        backupDir: !!js dshPath('backup', 'workspace-migrator')
